@@ -104,10 +104,10 @@
 			<form class="modal__form booking-form" data-form-type="ajax">
 				<input type="hidden" name="action" value="vlprime_booking">
 				<div class="modal__form-group">
-					<input type="text" name="name" placeholder="Ваше имя *" class="form-input" required>
+					<input type="text" name="name" placeholder="Ваше имя *" class="form-input" autocomplete="name" required>
 				</div>
 				<div class="modal__form-group">
-					<input type="tel" name="phone" placeholder="+7 (___) ___-__-__ *" class="form-input" required>
+					<input type="tel" name="phone" placeholder="+7 (___) ___-__-__ *" class="form-input" autocomplete="tel" required>
 				</div>
 				<div class="modal__form-group">
 					<select name="model" class="form-select">
@@ -140,7 +140,7 @@
 			<p class="modal__desc">Мы получили ваши данные. Мастер-приемщик свяжется с вами в течение 10 минут.</p>
 			<div class="modal__success-actions">
 				<a id="modalTgLink" href="https://t.me/+79652044056" target="_blank" class="btn btn--primary">Написать в Telegram (+7 965 204-40-56)</a>
-				<a id="modalWaLink" href="https://wa.me/79096249289" target="_blank" class="btn btn--secondary">Написать в WhatsApp</a>
+				<a id="modalWaLink" href="https://wa.me/79652044056" target="_blank" class="btn btn--secondary">Написать в WhatsApp</a>
 				<button type="button" class="btn btn--secondary" data-modal-close>Закрыть окно</button>
 			</div>
 		</div>
@@ -182,7 +182,7 @@
 		<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
 		<span>Позвонить</span>
 	</a>
-	<a href="https://wa.me/79096249289" target="_blank" rel="noopener" class="mobile-sticky-bar__item mobile-sticky-bar__item--wa">
+	<a href="https://wa.me/79652044056" target="_blank" rel="noopener" class="mobile-sticky-bar__item mobile-sticky-bar__item--wa">
 		<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91C2.13 13.66 2.59 15.36 3.45 16.86L2.05 22L7.3 20.62C8.75 21.41 10.38 21.83 12.04 21.83C17.5 21.83 21.95 17.38 21.95 11.92C21.95 9.27 20.92 6.78 19.05 4.91C17.18 3.03 14.69 2 12.04 2M12.05 3.67C14.25 3.67 16.31 4.53 17.87 6.09C19.42 7.65 20.28 9.72 20.28 11.92C20.28 16.46 16.58 20.15 12.04 20.15C10.56 20.15 9.11 19.76 7.85 19L7.55 18.83L4.44 19.65L5.27 16.61L5.09 16.31C4.28 15.01 3.81 13.48 3.81 11.91C3.81 7.37 7.5 3.67 12.05 3.67M9.53 7.34C9.36 7.34 9.09 7.4 8.87 7.65C8.65 7.89 8.02 8.48 8.02 9.7C8.02 10.92 8.91 12.1 9.03 12.26C9.15 12.42 10.74 14.88 13.2 15.94C15.24 16.82 15.66 16.65 16.1 16.61C16.55 16.57 17.54 16.02 17.75 15.44C17.95 14.86 17.95 14.36 17.89 14.26C17.83 14.16 17.66 14.1 17.41 13.98C17.16 13.86 15.94 13.26 15.71 13.18C15.49 13.09 15.32 13.05 15.16 13.3C14.99 13.55 14.52 14.1 14.38 14.26C14.24 14.43 14.1 14.45 13.85 14.33C13.6 14.21 12.8 13.94 11.85 13.1C11.11 12.44 10.61 11.63 10.47 11.38C10.33 11.13 10.45 11 10.58 10.87C10.69 10.76 10.83 10.58 10.95 10.44C11.08 10.3 11.12 10.2 11.2 10.03C11.28 9.87 11.24 9.72 11.18 9.6C11.12 9.48 10.63 8.28 10.42 7.79C10.22 7.31 10.02 7.37 9.86 7.36C9.72 7.35 9.53 7.34 9.53 7.34Z"></path></svg>
 		<span>WhatsApp</span>
 	</a>

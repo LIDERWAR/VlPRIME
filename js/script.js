@@ -780,52 +780,48 @@ document.addEventListener('DOMContentLoaded', () => {
     // --- Phone Input Mask (+7) for ALL phone inputs ---
     const phoneInputs = document.querySelectorAll('input[type="tel"]');
 
-    const formatPhoneNumber = (input) => {
-        let value = input.value.replace(/\D/g, '');
-        let formattedValue = '';
+    const normalizeRuDigits = (raw) => {
+        let value = String(raw || '').replace(/\D/g, '');
         if (!value) return '';
 
-        if (["7", "8", "9"].indexOf(value[0]) > -1) {
-            if (value[0] === '9') value = '7' + value;
-            formattedValue = '+7 ';
-            if (value.length > 1) {
-                formattedValue += '(' + value.substring(1, 4);
-            }
-            if (value.length >= 5) {
-                formattedValue += ') ' + value.substring(4, 7);
-            }
-            if (value.length >= 8) {
-                formattedValue += '-' + value.substring(7, 9);
-            }
-            if (value.length >= 10) {
-                formattedValue += '-' + value.substring(9, 11);
-            }
-        } else {
-            formattedValue = '+' + value.substring(0, 16);
+        // Fix mobile autofill double prefix like 779... or 789...
+        if (value.length === 12 && (value.startsWith('77') || value.startsWith('78'))) {
+            value = value.slice(1);
         }
-        return formattedValue;
+        if (value[0] === '8') {
+            value = '7' + value.slice(1);
+        } else if (value[0] === '9' || (value.length === 10 && value[0] !== '7')) {
+            value = '7' + value;
+        }
+        return value;
+    };
+
+    const formatPhoneNumber = (raw) => {
+        const value = normalizeRuDigits(raw);
+        if (!value) return '';
+
+        if (value[0] === '7') {
+            let formatted = '+7';
+            if (value.length > 1) formatted += ' (' + value.substring(1, 4);
+            if (value.length >= 5) formatted += ') ' + value.substring(4, 7);
+            if (value.length >= 8) formatted += '-' + value.substring(7, 9);
+            if (value.length >= 10) formatted += '-' + value.substring(9, 11);
+            return formatted;
+        }
+        return '+' + value.substring(0, 15);
     };
 
     phoneInputs.forEach(phoneInput => {
-        phoneInput.addEventListener('input', () => {
-            phoneInput.value = formatPhoneNumber(phoneInput);
-        });
-
-        phoneInput.addEventListener('keydown', (e) => {
-            if (e.key === 'Backspace' && phoneInput.value.length <= 4) {
-                phoneInput.value = '';
-            }
-        });
-
-        phoneInput.addEventListener('focus', () => {
-            if (!phoneInput.value) {
-                phoneInput.value = '+7 (';
-            }
-        });
-
+        const syncMask = () => {
+            phoneInput.value = formatPhoneNumber(phoneInput.value);
+        };
+        phoneInput.addEventListener('input', syncMask);
+        phoneInput.addEventListener('change', syncMask);
         phoneInput.addEventListener('blur', () => {
-            if (phoneInput.value === '+7 (' || phoneInput.value.length < 3) {
+            if (phoneInput.value === '+7' || phoneInput.value === '+7 (') {
                 phoneInput.value = '';
+            } else if (phoneInput.value) {
+                syncMask();
             }
         });
     });
@@ -834,27 +830,55 @@ document.addEventListener('DOMContentLoaded', () => {
     const bookingForms = document.querySelectorAll('.booking-form');
 
     bookingForms.forEach(form => {
+        const submitBtn = form.querySelector('button[type="submit"]');
+        const nameInput = form.querySelector('input[type="text"]');
+        const phoneInput = form.querySelector('input[type="tel"]');
+        const modelSelect = form.querySelector('select');
+
+        let errorBox = form.querySelector('.form-error-msg');
+        if (!errorBox) {
+            errorBox = document.createElement('p');
+            errorBox.className = 'form-error-msg';
+            errorBox.style.display = 'none';
+            if (submitBtn && submitBtn.parentNode) {
+                submitBtn.parentNode.insertBefore(errorBox, submitBtn);
+            } else {
+                form.appendChild(errorBox);
+            }
+        }
+
+        const clearFieldError = (input) => {
+            if (input) input.classList.remove('form-input--error');
+            if (errorBox) {
+                errorBox.textContent = '';
+                errorBox.style.display = 'none';
+            }
+        };
+
+        if (nameInput) nameInput.addEventListener('input', () => clearFieldError(nameInput));
+        if (phoneInput) phoneInput.addEventListener('input', () => clearFieldError(phoneInput));
+
         form.addEventListener('submit', async (e) => {
             e.preventDefault();
 
-            const submitBtn = form.querySelector('button[type="submit"]');
             const originalBtnText = submitBtn ? submitBtn.textContent : 'Отправить заявку';
             if (submitBtn) {
                 submitBtn.textContent = 'Отправка...';
                 submitBtn.disabled = true;
             }
 
-            const nameInput = form.querySelector('input[type="text"]');
-            const phoneInput = form.querySelector('input[type="tel"]');
-            const modelSelect = form.querySelector('select');
-
             const name = nameInput ? nameInput.value.trim() : '';
+            if (phoneInput && phoneInput.value) {
+                phoneInput.value = formatPhoneNumber(phoneInput.value);
+            }
+            const phoneDigits = normalizeRuDigits(phoneInput ? phoneInput.value : '');
             const phone = phoneInput ? phoneInput.value.trim() : '';
             const model = modelSelect ? modelSelect.value : '';
 
             // Validation
             let isValid = true;
             let firstInvalidInput = null;
+            const errors = [];
 
             const toggleError = (input, isError) => {
                 if (!input) return;
@@ -868,19 +892,23 @@ document.addEventListener('DOMContentLoaded', () => {
 
             toggleError(nameInput, false);
             toggleError(phoneInput, false);
+            errorBox.style.display = 'none';
 
             if (!name) {
                 isValid = false;
                 toggleError(nameInput, true);
+                errors.push('укажите имя');
             }
-            if (!phone || phone.replace(/\D/g, '').length < 11) {
+            if (!phoneDigits || phoneDigits.length < 11) {
                 isValid = false;
                 toggleError(phoneInput, true);
+                errors.push('введите корректный номер телефона (10 или 11 цифр)');
             }
 
             if (!isValid) {
+                errorBox.textContent = 'Пожалуйста, ' + errors.join(' и ') + '.';
+                errorBox.style.display = 'block';
                 if (firstInvalidInput) firstInvalidInput.focus();
-                alert('Пожалуйста, укажите имя и полный номер телефона для связи.');
                 if (submitBtn) {
                     submitBtn.textContent = originalBtnText;
                     submitBtn.disabled = false;

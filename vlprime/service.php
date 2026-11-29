@@ -113,8 +113,8 @@ get_header();
                 <p>Оставьте заявку сейчас и получите бесплатную диагностику подвески при ремонте АКПП.</p>
             </div>
             <form class="booking-form">
-                <input type="text" placeholder="Ваше имя" class="form-input">
-                <input type="tel" placeholder="Телефон" class="form-input">
+                <input type="text" name="name" placeholder="Ваше имя *" class="form-input" autocomplete="name" required>
+                <input type="tel" name="phone" placeholder="+7 (___) ___-__-__ *" class="form-input" autocomplete="tel" required>
                 <select class="form-select">
                     <option value="" disabled selected>Выберите модель</option>
                     <?php

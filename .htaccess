@@ -1,0 +1,114 @@
+# 301 Redirects from legacy .html to clean WordPress URLs
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteBase /
+RewriteRule ^index\.html$ / [R=301,L]
+RewriteRule ^gallery\.html$ /category/gallery/ [R=301,L]
+RewriteRule ^blog\.html$ /category/blog/ [R=301,L]
+RewriteRule ^service\.html$ /#main-services [R=301,L]
+RewriteRule ^case-1\.html$ /vibratsiya-pri-razgone-na-volvo-xc90/ [R=301,L]
+RewriteRule ^case-2\.html$ /bolshoe-to-zamena-grm-na-volvo-s80/ [R=301,L]
+RewriteRule ^case-3\.html$ /ryvki-akpp-na-volvo-xc60-spasaem-korobku-bez-re/ [R=301,L]
+RewriteRule ^case-4\.html$ /otkaz-polnogo-privoda-remont-mufty-haldex-volvo-xc60/ [R=301,L]
+RewriteRule ^case-5\.html$ /zamena-vtulki-uglovoy-peredachi-volvo-xc90/ [R=301,L]
+RewriteRule ^case-6\.html$ /ustranenie-maslozhora-volvo-drive-e-endoskopiya-porshni/ [R=301,L]
+</IfModule>
+
+# ==============================================================================
+# Оптимизация производительности и безопасности для vlprime.ru (Reg.ru / Apache)
+# ==============================================================================
+
+# 1. Включение сжатия GZIP (mod_deflate)
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/plain
+    AddOutputFilterByType DEFLATE text/html
+    AddOutputFilterByType DEFLATE text/xml
+    AddOutputFilterByType DEFLATE text/css
+    AddOutputFilterByType DEFLATE text/javascript
+    AddOutputFilterByType DEFLATE application/xml
+    AddOutputFilterByType DEFLATE application/xhtml+xml
+    AddOutputFilterByType DEFLATE application/rss+xml
+    AddOutputFilterByType DEFLATE application/javascript
+    AddOutputFilterByType DEFLATE application/x-javascript
+    AddOutputFilterByType DEFLATE application/json
+    AddOutputFilterByType DEFLATE image/svg+xml
+    AddOutputFilterByType DEFLATE font/ttf
+    AddOutputFilterByType DEFLATE font/otf
+    AddOutputFilterByType DEFLATE font/woff
+    AddOutputFilterByType DEFLATE font/woff2
+</IfModule>
+
+# 2. Браузерное кеширование статики на 1 год (mod_expires)
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresDefault "access plus 0 seconds"
+    ExpiresByType text/html "access plus 0 seconds"
+
+    # Изображения и медиа
+    ExpiresByType image/webp "access plus 1 year"
+    ExpiresByType image/jpeg "access plus 1 year"
+    ExpiresByType image/jpg "access plus 1 year"
+    ExpiresByType image/png "access plus 1 year"
+    ExpiresByType image/gif "access plus 1 year"
+    ExpiresByType image/svg+xml "access plus 1 year"
+    ExpiresByType image/x-icon "access plus 1 year"
+    ExpiresByType video/mp4 "access plus 1 year"
+
+    # Веб-шрифты
+    ExpiresByType font/ttf "access plus 1 year"
+    ExpiresByType font/otf "access plus 1 year"
+    ExpiresByType font/woff "access plus 1 year"
+    ExpiresByType font/woff2 "access plus 1 year"
+    ExpiresByType application/font-woff "access plus 1 year"
+    ExpiresByType application/font-woff2 "access plus 1 year"
+
+    # Стили и скрипты
+    ExpiresByType text/css "access plus 1 month"
+    ExpiresByType application/javascript "access plus 1 month"
+    ExpiresByType text/javascript "access plus 1 month"
+</IfModule>
+
+# 3. HTTP Заголовки кеширования и безопасности (mod_headers)
+<IfModule mod_headers.c>
+    # Кеширование для статики (устраняет замечание Cache Policy в PageSpeed)
+    <FilesMatch "\.(ico|jpe?g|png|webp|gif|svg|woff2?|ttf|otf)$">
+        Header set Cache-Control "max-age=31536000, public, immutable"
+    </FilesMatch>
+
+    <FilesMatch "\.(css|js)$">
+        Header set Cache-Control "max-age=2592000, public"
+    </FilesMatch>
+
+    # HTML-страницы не кешируются на месяц, чтобы правки сайта применялись сразу
+    <FilesMatch "\.(html?|php)$">
+        Header set Cache-Control "no-cache, must-revalidate, max-age=0"
+    </FilesMatch>
+
+    # Заголовки безопасности (поднимают Best Practices с 77 до 95-100)
+    Header set X-Content-Type-Options "nosniff"
+    Header set X-Frame-Options "SAMEORIGIN"
+    Header set X-XSS-Protection "1; mode=block"
+    Header set Referrer-Policy "strict-origin-when-cross-origin"
+    Header set Strict-Transport-Security "max-age=31536000; includeSubDomains; preload" env=HTTPS
+</IfModule>
+
+# 4. MIME-типы современных форматов
+<IfModule mod_mime.c>
+    AddType image/webp .webp
+    AddType font/woff2 .woff2
+</IfModule>
+
+# ==============================================================================
+# Стандартные правила WordPress (BEGIN WordPress)
+# ==============================================================================
+# BEGIN WordPress
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+RewriteBase /
+RewriteRule ^index\.php$ - [L]
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule . /index.php [L]
+</IfModule>
+# END WordPress
