@@ -925,7 +925,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 selectedServices.push(`${sName} - ${formatPrice(sPrice)}`);
             });
 
-            // Prepare Data for AJAX
+            // Fire Metrika goal immediately on validated lead so slow wp_mail or app-switching cannot drop it
+            if (typeof ym === 'function') {
+                try { ym(114435196, 'reachGoal', 'lead_booking'); } catch (e) {}
+                try { ym(95212734, 'reachGoal', 'lead_booking'); } catch (e) {}
+            }
+
+            // Prepare Data for AJAX (keepalive + 1.5s UI cap so slow PHP mail never stalls feedback)
             const formData = new FormData();
             formData.append('action', 'vlprime_booking');
             formData.append('name', name);
@@ -940,10 +946,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
             try {
                 if (window.vlprime_ajax && window.vlprime_ajax.url) {
-                    await fetch(window.vlprime_ajax.url, {
+                    const ajaxReq = fetch(window.vlprime_ajax.url, {
                         method: 'POST',
-                        body: formData
-                    });
+                        body: formData,
+                        keepalive: true
+                    }).catch(err => console.warn('AJAX error:', err));
+                    await Promise.race([
+                        ajaxReq,
+                        new Promise(resolve => setTimeout(resolve, 1500))
+                    ]);
                 }
             } catch (err) {
                 console.warn('AJAX error:', err);
@@ -971,10 +982,6 @@ document.addEventListener('DOMContentLoaded', () => {
             if (waBtn) waBtn.href = waUrl;
 
             // Success Handling:
-            if (typeof ym === 'function') {
-                try { ym(95212734, 'reachGoal', 'lead_booking'); } catch (e) {}
-                try { ym(114435196, 'reachGoal', 'lead_booking'); } catch (e) {}
-            }
             if (form.closest('#bookingModal')) {
                 if (modalFormContainer) modalFormContainer.style.display = 'none';
                 if (modalSuccessContainer) modalSuccessContainer.style.display = 'block';
@@ -984,12 +991,14 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (modalSuccessContainer) modalSuccessContainer.style.display = 'block';
             }
 
-            // Also open Telegram in new tab to directly deliver to +79652044056
-            try {
-                window.open(tgUrl, '_blank');
-            } catch (e) {
-                console.log('Popup blocked, available via button:', e);
-            }
+            // Defer Telegram redirect slightly so analytics beacons complete cleanly on mobile browsers
+            setTimeout(() => {
+                try {
+                    window.open(tgUrl, '_blank');
+                } catch (e) {
+                    console.log('Popup blocked, available via button:', e);
+                }
+            }, 250);
 
             form.reset();
             if (submitBtn) {
